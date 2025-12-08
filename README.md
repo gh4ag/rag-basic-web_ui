@@ -6,6 +6,12 @@
     <em>A document search assistant deployed locally in your web browser.</em>
 </p>
 
+<p align="center">
+<a href="https://huggingface.co/spaces/arnaud-gallant/basic-rag" target="_blank">
+Try me on HugginFace Spaces 🤗
+</a>
+</p>
+
 # Introduction
 
 - This project is a document search assistant deployed locally in a web browser.

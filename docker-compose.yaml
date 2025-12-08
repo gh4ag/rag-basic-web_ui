@@ -1,0 +1,60 @@
+name: basic_rag_web_ui
+
+services:
+  chroma_db:
+    build: 
+      context: .
+      dockerfile: Dockerfile-chroma
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./chroma_db:/server/chroma_db
+    command: ["--path", "/server/chroma_db", "--port", "8000", "--host", "0.0.0.0"]
+      
+
+  ollama_server:
+    image: "ollama/ollama:latest"
+    volumes:
+      - "${OLLAMA_DIR:-${HOME}/.ollama}:/root/.ollama"
+    ports:
+      - "11434:11434"
+    environment: 
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_KEEP_ALIVE=3m
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile-app
+    volumes:
+      - ./data:/app/data
+      - ./model_cache:/app/model_cache
+    ports:
+      - "8080:8080"
+    depends_on:
+      - chroma_db
+      - ollama_server
+    environment:
+      - CHROMA_DB_HOST=chroma_db
+      - CHROMA_DB_PORT=8000
+      - OLLAMA_SERVER_HOST=ollama_server
+      - OLLAMA_SERVER_PORT=11434
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

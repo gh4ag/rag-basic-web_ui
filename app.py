@@ -12,7 +12,7 @@ from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_ollama import ChatOllama
+from langchain_mistralai import ChatMistralAI
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 import chromadb
 import chromadb.api
@@ -56,7 +56,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 class Services:
     embeddings: HuggingFaceEmbeddings = None  # type:ignore
     chroma_client: chromadb.api.ClientAPI = None  # type:ignore
-    llm: ChatOllama = None  # type:ignore
+    llm: ChatMistralAI = None  # type:ignore
     tokenizer: AutoTokenizer = None  # type:ignore
 
 
@@ -74,11 +74,12 @@ async def lifespan(app: FastAPI):
         name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"}
     )
     print("Initializing LLM client...", flush=True)
-    Services.llm = ChatOllama(
-        model=LLM_MODEL,
-        base_url=OLLAMA_BASE_URL,
+    mistral_key = os.getenv("MISTRAL_API_KEY")
+    Services.llm = ChatMistralAI(
+        model="ministral-3b-latest",
         temperature=0.1,
-        num_ctx=CONTEXT_WINDOW_SIZE,
+        mistral_api_key=mistral_key,
+        max_tokens=CONTEXT_WINDOW_SIZE
     )
     print("Loading tokenizer...", flush=True)
     tokenizer_path = OLLAMA_MODEL_TOKENIZERS.get(LLM_MODEL)

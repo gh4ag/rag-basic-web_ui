@@ -1,6 +1,7 @@
-<p align="center" style="font-size:30pt">
-    Basic RAG with a Web UI
-</p>
+<h1 align="center">
+  <font size="6">Basic RAG with a Web UI</font>
+</h1>
+
 <p align="center" style="font-size:12pt">
     <em>A document search assistant deployed locally in your web browser.</em>
 </p>
@@ -78,7 +79,7 @@ Here is a summary of the docker install methods, depending on your OS and whethe
 
 **Do you need GPU support ?**
 
-For this app, we use LLM models taking about 2 GB of RAM and a context window size of 2048 (that you can modify).
+For this app, we use LLM models taking about 2 GB of RAM and a context window size of 2048 tokens (that you can modify).
 
 - Yes ✅: If you have a GPU with at least 3 GB of VRAM (GPU RAM), then we recommend using GPU support to benefit from the speed up.
 - No ❌: If the model + context window don't fit on the VRAM, information will be exchanged between the regular RAM and the VRAM. This exchange of information can be slow, and even slower than using only the CPU.

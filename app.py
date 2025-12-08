@@ -24,6 +24,8 @@ DATA_DIR = os.path.join(BASE_DIR, "data")
 MODEL_CACHE_DIR = os.path.join(BASE_DIR, "model_cache")
 CHROMA_HOST: str = os.getenv("CHROMA_DB_HOST", "localhost")
 CHROMA_PORT: int = int(os.getenv("CHROMA_DB_PORT", 8000))
+USE_CHROMA_SERVER = os.getenv("USE_CHROMA_SERVER", "False").lower() == "true"
+CHROMA_DB_DIR = os.path.join(BASE_DIR, "chroma_db")
 OLLAMA_SERVER_HOST: str = os.getenv("OLLAMA_SERVER_HOST", "localhost")
 OLLAMA_SERVER_PORT: str = os.getenv("OLLAMA_SERVER_PORT", "11434")
 OLLAMA_BASE_URL = f"http://{OLLAMA_SERVER_HOST}:{OLLAMA_SERVER_PORT}"
@@ -69,10 +71,12 @@ async def lifespan(app: FastAPI):
         encode_kwargs={"normalize_embeddings": True},
     )
     print("Connecting to Chroma DB", flush=True)
-    Services.chroma_client = chromadb.HttpClient(host=CHROMA_HOST, port=CHROMA_PORT)
-    Services.chroma_client.get_or_create_collection(
-        name=COLLECTION_NAME, metadata={"hnsw:space": "cosine"}
-    )
+    if USE_CHROMA_SERVER:
+        print(f"Connecting to HTTP Server at {CHROMA_HOST}:{CHROMA_PORT}")
+        Services.chroma_client = chromadb.HttpClient(host=CHROMA_HOST, port=CHROMA_PORT)
+    else:
+        print(f"Initializing Embedded Chroma at {CHROMA_DB_DIR}")
+        Services.chroma_client = chromadb.PersistentClient(path=CHROMA_DB_DIR)
     print("Initializing LLM client...", flush=True)
     mistral_key = os.getenv("MISTRAL_API_KEY")
     Services.llm = ChatMistralAI(
